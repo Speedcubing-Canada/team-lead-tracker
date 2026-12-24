@@ -19,29 +19,29 @@
     "e2e:emulators": "npm run e2e:emu -- emulators:start --only auth,firestore,functions,storage"
   },
   "dependencies": {
-    "@fontsource/montserrat": "^5.3.0",
-    "@tanstack/react-query": "^5.108.4",
-    "firebase": "^13.4.0",
-    "lucide-react": "^1.82.0",
+    "@fontsource/montserrat": "^5.3.1",
+    "@tanstack/react-query": "^5.108.9",
+    "firebase": "^13.5.1",
+    "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
-    "firebase-tools": "^15.37.0",
-    "jsdom": "^31.0.1",
+    "firebase-tools": "^16.0.1",
+    "jsdom": "^31.3.0",
     "tailwindcss": "^4.0.0",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
     "vitest": "^5.0.5"
   },
   "overrides": {
