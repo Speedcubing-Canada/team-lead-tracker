@@ -76,6 +76,11 @@ export interface MyCompetition {
   startDate: string;
   endDate: string;
   ongoing: boolean;
+  /**
+   * Lists saved in localStorage by an older version lack `announced`. Treat only `false` as
+   * unannounced, or every competition in those lists would be greyed out.
+   */
+  announced?: boolean;
 }
 
 const WCA_ORIGIN = import.meta.env?.VITE_WCA_ORIGIN ?? "https://www.worldcubeassociation.org";

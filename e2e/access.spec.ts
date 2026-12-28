@@ -5,7 +5,8 @@ test("a plain competitor is turned away", async ({ page }) => {
   await loginAs(page, USERS.pat);
   await page.getByRole("button", { name: new RegExp(COMP_NAME) }).click();
   await expect(page.getByText("No access")).toBeVisible({ timeout: 15_000 });
-  const reason = "Your WCA account isn't a delegate, organizer, or staff member of this competition.";
+  const reason =
+    "You need to be a delegate, an organizer, or assigned as staff in this competition. If you're staffing, try again once assignments are published.";
   await expect(page.getByText(reason, { exact: true })).toBeVisible();
   await expect(page).toHaveURL("/");
 });

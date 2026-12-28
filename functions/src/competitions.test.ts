@@ -19,6 +19,7 @@ const pastComp = (id: string, start: string, end = start) => ({
   startDate: start,
   endDate: end,
   ongoing: false,
+  announced: true,
 });
 
 describe("mergeMyCompetitions", () => {
@@ -35,6 +36,22 @@ describe("mergeMyCompetitions", () => {
     const result = mergeMyCompetitions([comp("WC2026", "2026-06-13")], [comp("WC2026", "2026-06-13")]);
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({ id: "WC2026", ongoing: true });
+  });
+
+  it("marks only comps WCA reports as not visible as unannounced", () => {
+    const result = mergeMyCompetitions(
+      [],
+      [
+        { ...comp("Draft", "2026-07-01"), "visible?": false },
+        { ...comp("Public", "2026-07-02"), "visible?": true },
+        comp("NoFlag", "2026-07-03"),
+      ],
+    );
+    expect(result.map((c) => [c.id, c.announced])).toEqual([
+      ["Draft", false],
+      ["Public", true],
+      ["NoFlag", true],
+    ]);
   });
 
   it("returns an empty list when there are no competitions", () => {
