@@ -22,18 +22,30 @@ function formatRange(startDate: string, endDate: string): string {
 
 type OpenError = { title: string; body: string; source: "manual" | "list" };
 
-function describeOpenError(err: unknown): Omit<OpenError, "source"> {
+function describeOpenError(err: unknown, source: OpenError["source"]): OpenError {
   const code = err instanceof FunctionsError ? err.code : undefined;
+  if (code === "functions/not-found" && source === "list") {
+    return {
+      title: "Not available yet",
+      body: "This competition isn't public on the WCA website. Try again once it's announced.",
+      source,
+    };
+  }
   if (code === "functions/not-found" || code === "functions/invalid-argument") {
     return {
       title: "Competition not found",
-      body: "Check the ID matches the one in the competition's WCA URL, e.g. WC2025.",
+      body: "Check the ID matches the one in the competition's WCA URL, e.g. WC2025. Unannounced competitions can't be opened yet.",
+      source,
     };
   }
   if (code === "functions/permission-denied" && err instanceof Error) {
-    return { title: "No access", body: err.message };
+    return { title: "No access", body: err.message, source };
   }
-  return { title: "Couldn't open this competition", body: "Check your connection and try again." };
+  return {
+    title: "Couldn't open this competition",
+    body: "Check your connection and try again. If it keeps failing, the WCA website may be down.",
+    source,
+  };
 }
 
 /**
@@ -46,7 +58,9 @@ export default function Login() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [competitions] = useState(() => loadMyCompetitions());
-  const upcoming = upcomingComps(competitions);
+  const unfinished = upcomingComps(competitions);
+  const upcoming = unfinished.filter((c) => c.announced !== false);
+  const unannounced = unfinished.filter((c) => c.announced === false);
   const [manual, setManual] = useState(false);
   const [competitionId, setCompetitionId] = useState("");
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -91,7 +105,7 @@ export default function Login() {
       await auth().currentUser?.getIdToken(true);
       navigate(`/c/${encodeURIComponent(wcif.id)}${subpath}`);
     } catch (err) {
-      setError({ ...describeOpenError(err), source });
+      setError(describeOpenError(err, source));
       setPendingId(null);
     }
   }
@@ -184,7 +198,7 @@ export default function Login() {
           </ul>
         ) : (
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            No upcoming competitions found on your WCA account. Enter a competition ID below.
+            No announced competitions found on your WCA account. Enter a competition ID below.
           </p>
         )}
 
@@ -277,6 +291,29 @@ export default function Login() {
                       </span>
                     )}
                   </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {unannounced.length > 0 && (
+          <div className="mt-8">
+            <h2 className="mb-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
+              Not announced yet
+            </h2>
+            <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">
+              These open once they're announced on the WCA website. Sign out and back in to refresh the
+              list.
+            </p>
+            <ul className="flex flex-col gap-2">
+              {unannounced.map((c) => (
+                <li
+                  key={c.id}
+                  className="rounded-xl border border-dashed border-slate-300 px-4 py-3 text-slate-500 dark:border-slate-700 dark:text-slate-400"
+                >
+                  <span className="block font-semibold">{c.name}</span>
+                  <span className="block text-xs">{formatRange(c.startDate, c.endDate)}</span>
                 </li>
               ))}
             </ul>

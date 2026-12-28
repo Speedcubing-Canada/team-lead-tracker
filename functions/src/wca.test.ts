@@ -87,6 +87,19 @@ describe("fetchMyCompetitions", () => {
     ]);
   });
 
+  it("leaves out drafts without dates and keeps the rest", async () => {
+    stubWca({
+      "/api/v0/competitions/mine": json({
+        future_competitions: [
+          { id: "Undated", name: "Undated", start_date: null, end_date: null, "visible?": false },
+          { id: "Later", name: "Later", start_date: "2099-08-01", end_date: "2099-08-02" },
+          { id: "Soon", name: "Soon", start_date: "2099-07-01", end_date: "2099-07-02" },
+        ],
+      }),
+    });
+    expect((await fetchMyCompetitions("at")).map((c) => c.id)).toEqual(["Soon", "Later"]);
+  });
+
   it("returns [] instead of failing login when WCA errors", async () => {
     stubWca({ "/api/v0/competitions/mine": json({}, 503) });
     await expect(fetchMyCompetitions("at")).resolves.toEqual([]);

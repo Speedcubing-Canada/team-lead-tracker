@@ -101,7 +101,7 @@ export const grantCompetitionAccess = onCall(
     if (!canAccessCompetition(wcif, wcaUserId)) {
       throw new HttpsError(
         "permission-denied",
-        "Your WCA account isn't a delegate, organizer, or staff member of this competition.",
+        "You need to be a delegate, an organizer, or assigned as staff in this competition. If you're staffing, try again once assignments are published.",
       );
     }
 

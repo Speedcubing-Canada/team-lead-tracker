@@ -53,6 +53,25 @@ describe("login screen", () => {
     expect(screen.queryByText("Untracked2026 Open")).toBeNull();
   });
 
+  it("shows unannounced comps without making them openable", async () => {
+    storeMyCompetitions([{ ...live, announced: true }, { ...soon, announced: false }]);
+    renderApp("/");
+
+    expect(await screen.findByRole("heading", { name: "Not announced yet" })).toBeInTheDocument();
+    expect(screen.getByText("Soon2026 Open")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Soon2026 Open/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /Live2026 Open/ })).toBeEnabled();
+  });
+
+  it("explains that a listed comp WCA can't find isn't public yet", async () => {
+    storeMyCompetitions([soon]);
+    denied("not-found");
+    renderApp("/");
+
+    fireEvent.click(await screen.findByRole("button", { name: /Soon2026 Open/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Not available yet");
+  });
+
   it("opens a comp on its board using the WCIF from the access check, with refreshed claims", async () => {
     storeMyCompetitions([live]);
     granted({ ...sampleWcif, id: live.id });

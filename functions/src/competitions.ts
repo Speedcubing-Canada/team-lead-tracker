@@ -6,6 +6,11 @@ export interface RawCompetition {
   name: string;
   start_date: string;
   end_date: string;
+  /**
+   * WCA sends `false` while a competition isn't public. The tracker can't load its data until
+   * then, so the homepage doesn't let users open it. A missing value counts as public.
+   */
+  "visible?"?: boolean;
 }
 
 export interface MyCompetition {
@@ -14,6 +19,7 @@ export interface MyCompetition {
   startDate: string;
   endDate: string;
   ongoing: boolean;
+  announced: boolean;
 }
 
 /**
@@ -34,7 +40,14 @@ export function partitionByOngoing(
 }
 
 function normalize(c: RawCompetition, ongoing: boolean): MyCompetition {
-  return { id: c.id, name: c.name, startDate: c.start_date, endDate: c.end_date, ongoing };
+  return {
+    id: c.id,
+    name: c.name,
+    startDate: c.start_date,
+    endDate: c.end_date,
+    ongoing,
+    announced: c["visible?"] !== false,
+  };
 }
 
 function byStartDate(a: MyCompetition, b: MyCompetition): number {

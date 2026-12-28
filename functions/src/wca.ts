@@ -12,6 +12,19 @@ import {
 
 const WCA_ORIGIN = process.env["WCA_ORIGIN"] ?? "https://www.worldcubeassociation.org";
 
+/**
+ * A competition as listed by WCA. Drafts can have no dates yet, so filter with `hasDates` first:
+ * sorting a null date throws, which would leave the user with an empty list.
+ */
+type ListedCompetition = Omit<RawCompetition, "start_date" | "end_date"> & {
+  start_date: string | null;
+  end_date: string | null;
+};
+
+function hasDates(c: ListedCompetition): c is RawCompetition {
+  return !!c.start_date && !!c.end_date;
+}
+
 export interface WcaIdentity {
   wcaUserId: number;
   name: string;
@@ -70,12 +83,15 @@ export async function fetchMyCompetitions(accessToken: string): Promise<MyCompet
     });
     if (!res.ok) return [];
     const data = (await res.json()) as {
-      future_competitions?: RawCompetition[];
-      past_competitions?: RawCompetition[];
+      future_competitions?: ListedCompetition[];
+      past_competitions?: ListedCompetition[];
     };
     const today = new Date().toISOString().slice(0, 10);
-    const { ongoing, upcoming } = partitionByOngoing(data.future_competitions ?? [], today);
-    const past = recentPastCompetitions(data.past_competitions ?? [], today);
+    const { ongoing, upcoming } = partitionByOngoing(
+      (data.future_competitions ?? []).filter(hasDates),
+      today,
+    );
+    const past = recentPastCompetitions((data.past_competitions ?? []).filter(hasDates), today);
     return mergeMyCompetitions(ongoing, upcoming, past);
   } catch {
     return [];
